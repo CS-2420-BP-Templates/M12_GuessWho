@@ -16,6 +16,7 @@ add_executable(GuessWho_test
         tests/GuessWho_test.cpp
         GuessWhoTree.cpp
 )
+target_compile_definitions(GuessWho_test PRIVATE CATCH_CONFIG_NO_POSIX_SIGNALS)
 
 target_include_directories(GuessWho_test PRIVATE
         ${CMAKE_SOURCE_DIR}/externals/catch2

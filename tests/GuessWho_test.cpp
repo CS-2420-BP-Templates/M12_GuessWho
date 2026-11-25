@@ -6,93 +6,137 @@
 using namespace std;
 
 
-TEST_CASE("DecisionTree loads people from file") {
-    GuessWhoTree tree;
+using namespace std;
 
-    tree.processFile("test_people.txt");
+TEST_CASE("Insert and search with one question") {
+    vector<string> questions = {
+        "Does the person wear glasses?"
+    };
 
-    SECTION("Harry can be found") {
-        Node* result = tree.find("YYY");
+    GuessWhoTree tree(questions);
 
-        REQUIRE(result != nullptr);
-        REQUIRE(result->name == "Harry");
+    tree.insertPerson("Alice", "1");
+    tree.insertPerson("Bob", "0");
+
+    SECTION("Find people on the Yes branch") {
+        REQUIRE(tree.search("1") == "Alice");
     }
 
-    SECTION("Hermione can be found") {
-        Node* result = tree.find("YYN");
-
-        REQUIRE(result != nullptr);
-        REQUIRE(result->name == "Hermione");
-    }
-
-    SECTION("Ron can be found") {
-        Node* result = tree.find("YNY");
-
-        REQUIRE(result != nullptr);
-        REQUIRE(result->name == "Ron");
-    }
-
-    SECTION("Draco can be found") {
-        Node* result = tree.find("NNY");
-
-        REQUIRE(result != nullptr);
-        REQUIRE(result->name == "Draco");
+    SECTION("Find people on the No branch") {
+        REQUIRE(tree.search("0") == "Bob");
     }
 }
 
-TEST_CASE("DecisionTree search handles missing combinations") {
-    GuessWhoTree tree;
+TEST_CASE("Insert and search with multiple questions") {
+    vector<string> questions = {
+        "Does the person wear glasses?",
+        "Does the person have brown hair?",
+        "Does the person have a beard?"
+    };
 
-    tree.processFile("test_people.txt");
+    GuessWhoTree tree(questions);
 
-    SECTION("Returns nullptr when no person matches") {
-        Node* result = tree.find("NNN");
+    tree.insertPerson("Alice", "101");
+    tree.insertPerson("Bob", "110");
+    tree.insertPerson("Charlie", "001");
+    tree.insertPerson("Diana", "111");
 
-        REQUIRE(result == nullptr);
-    }
-
-    SECTION("Returns nullptr for another missing combination") {
-        Node* result = tree.find("NYN");
-
-        REQUIRE(result == nullptr);
-    }
-}
-
-TEST_CASE("DecisionTree search follows YES and NO branches") {
-    GuessWhoTree tree;
-
-    tree.processFile("test_people.txt");
-
-    SECTION("First answer determines the first branch") {
-        REQUIRE(tree.find("YYY")->name == "Harry");
-        REQUIRE(tree.find("NNY")->name == "Draco");
-    }
-
-    SECTION("Second answer determines the second branch") {
-        REQUIRE(tree.find("YYN")->name == "Hermione");
-        REQUIRE(tree.find("YNY")->name == "Ron");
+    SECTION("Find people using their binary traits") {
+        REQUIRE(tree.search("101") == "Alice");
+        REQUIRE(tree.search("110") == "Bob");
+        REQUIRE(tree.search("001") == "Charlie");
+        REQUIRE(tree.search("111") == "Diana");
     }
 }
 
+TEST_CASE("Insert people into different branches of the tree") {
+    vector<string> questions = {
+        "Does the person wear glasses?",
+        "Does the person have brown hair?",
+        "Does the person have a beard?"
+    };
 
-TEST_CASE("Find locates the correct person") {
-    GuessWhoTree tree;
-    tree.processFile("test_people.txt");
+    GuessWhoTree tree(questions);
 
-    REQUIRE(tree.find("1110")->name == "Mina");
-    REQUIRE(tree.find("0001")->name == "Quinn");
-    REQUIRE(tree.find("0101")->name == "Casey");
-    REQUIRE(tree.find("1111")->name == "Riley");
-    REQUIRE(tree.find("1011")->name == "Cameron");
-    REQUIRE(tree.find("0010")->name == "Avery");
-    REQUIRE(tree.find("0111")->name == "Dakota");
-    REQUIRE(tree.find("0000")->name == "Jamie");
-    REQUIRE(tree.find("0110")->name == "Sam");
-    REQUIRE(tree.find("1101")->name == "Jordan");
-    REQUIRE(tree.find("1001")->name == "Reese");
-    REQUIRE(tree.find("1100")->name == "Drew");
-    REQUIRE(tree.find("1000")->name == "Morgan");
-    REQUIRE(tree.find("0100")->name == "Skyler");
-    REQUIRE(tree.find("1010")->name == "Alex");
-    REQUIRE(tree.find("0011")->name == "Taylor");
+    tree.insertPerson("Alice", "000");
+    tree.insertPerson("Bob", "001");
+    tree.insertPerson("Charlie", "010");
+    tree.insertPerson("Diana", "011");
+    tree.insertPerson("Ethan", "100");
+    tree.insertPerson("Frank", "101");
+    tree.insertPerson("Grace", "110");
+    tree.insertPerson("Henry", "111");
+
+    SECTION("Search finds people in all eight paths") {
+        REQUIRE(tree.search("000") == "Alice");
+        REQUIRE(tree.search("001") == "Bob");
+        REQUIRE(tree.search("010") == "Charlie");
+        REQUIRE(tree.search("011") == "Diana");
+        REQUIRE(tree.search("100") == "Ethan");
+        REQUIRE(tree.search("101") == "Frank");
+        REQUIRE(tree.search("110") == "Grace");
+        REQUIRE(tree.search("111") == "Henry");
+    }
+}
+
+TEST_CASE("Search for a person who was not inserted") {
+    vector<string> questions = {
+        "Does the person wear glasses?",
+        "Does the person have brown hair?",
+        "Does the person have a beard?"
+    };
+
+    GuessWhoTree tree(questions);
+
+    tree.insertPerson("Alice", "101");
+    tree.insertPerson("Bob", "110");
+    tree.insertPerson("Charlie", "001");
+
+    SECTION("Search returns empty string for an unused path") {
+        REQUIRE(tree.search("000") == "");
+        REQUIRE(tree.search("010") == "");
+        REQUIRE(tree.search("011") == "");
+        REQUIRE(tree.search("100") == "");
+    }
+}
+
+TEST_CASE("Search handles invalid binary traits") {
+    vector<string> questions = {
+        "Does the person wear glasses?",
+        "Does the person have brown hair?",
+        "Does the person have a beard?"
+    };
+
+    GuessWhoTree tree(questions);
+
+    tree.insertPerson("Alice", "101");
+
+    SECTION("Search returns empty string for invalid characters") {
+        REQUIRE(tree.search("10A") == "");
+        REQUIRE(tree.search("ABC") == "");
+        REQUIRE(tree.search("12") == "");
+    }
+}
+
+TEST_CASE("Search handles incomplete or excessive paths") {
+    vector<string> questions = {
+        "Does the person wear glasses?",
+        "Does the person have brown hair?",
+        "Does the person have a beard?"
+    };
+
+    GuessWhoTree tree(questions);
+
+    tree.insertPerson("Alice", "101");
+    tree.insertPerson("Bob", "110");
+
+    SECTION("An incomplete path does not return a person") {
+        REQUIRE(tree.search("1") == "");
+        REQUIRE(tree.search("10") == "");
+    }
+
+    SECTION("A path longer than the tree returns empty string") {
+        REQUIRE(tree.search("1011") == "");
+        REQUIRE(tree.search("1100") == "");
+    }
 }

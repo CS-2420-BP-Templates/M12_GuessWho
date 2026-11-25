@@ -1,10 +1,9 @@
 #include <iostream>
-#include "DecisionTree.h"
+#include "GuessWhoTree.h"
 int main() {
 
-    DecisionTree tree("../Characters.txt");
+    GuessWhoTree tree("test_people.txt");
     tree.playGame();
-    DecisionNode *n = tree.find("1010");
-    cout << n->name << endl;
+
     return 0;
 }

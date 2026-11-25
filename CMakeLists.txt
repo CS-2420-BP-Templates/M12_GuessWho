@@ -3,6 +3,26 @@ project(GuessWho)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(GuessWho main.cpp
-        DecisionNode.h
-        DecisionTree.h)
+# Main program
+add_executable(GuessWho
+        main.cpp
+        GuessWhoTree.cpp
+)
+
+# Unit tests
+enable_testing()
+
+add_executable(GuessWho_test
+        tests/GuessWho_test.cpp
+        GuessWhoTree.cpp
+)
+
+target_include_directories(GuessWho_test PRIVATE
+        ${CMAKE_SOURCE_DIR}/externals/catch2
+)
+
+add_test(NAME GuessWho_test COMMAND GuessWho_test)
+
+set_tests_properties(GuessWho_test PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tests"
+)

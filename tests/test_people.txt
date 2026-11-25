@@ -1,0 +1,21 @@
+4
+wear glasses
+have dark hair
+have a hat
+have a beard
+Mina,1110
+Quinn,0001
+Casey,0101
+Riley,1111
+Cameron,1011
+Avery,0010
+Dakota,0111
+Jamie,0000
+Sam,0110
+Jordan,1101
+Reese,1001
+Drew,1100
+Morgan,1000
+Skyler,0100
+Alex,1010
+Taylor,0011
